@@ -390,7 +390,7 @@
       </div>
       <div>
         <span>Аванс:</span>
-        <input type="number" id="m_head_deposit" value="5000" oninput="onModalHeadChange()">
+        <input type="number" id="m_head_deposit" value="3000" oninput="onModalHeadChange()">
       </div>
       <div>
         <span>Заказчик:</span>
@@ -680,7 +680,7 @@ let state = {
   deliveryPrice: 16000,
   taxMode: null,
   currentModalType: 'prod',
-  depositVal: 5000,
+  depositVal: 3000,
   modalDate: ''
 };
 
@@ -1521,7 +1521,7 @@ function resetCalculator(ask) {
     deliveryPrice: 16000,
     taxMode: null,
     currentModalType: 'prod',
-    depositVal: 5000,
+    depositVal: 3000,
     modalDate: getTodayString()
   };
   document.getElementById('size_select').value = 'wood_3';
@@ -1534,7 +1534,7 @@ function resetCalculator(ask) {
 /* ЗАЯВКИ */
 function openOrderModal(type) {
   state.currentModalType = type;
-  if (state.depositVal === undefined) state.depositVal = 5000;
+  if (state.depositVal === undefined) state.depositVal = 3000;
   if (!state.modalDate) state.modalDate = getTodayString();
 
   document.getElementById('m_head_name').value = document.getElementById('client_name').value || '';
