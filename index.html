@@ -90,7 +90,7 @@
     .btn-dark:hover { background: #1e293b; }
     .btn-full { width: 100%; margin-top: 8px; }
 
-    /* Кнопка тёмной темы (в стиле Telegram, без анимаций) */
+    /* Кнопки темы и снега в шапке */
     .theme-toggle-btn {
       width: 34px;
       height: 34px;
@@ -111,6 +111,27 @@
       width: 17px;
       height: 17px;
       fill: currentColor;
+    }
+    .theme-toggle-btn.snow-active {
+      border-color: #38bdf8;
+      color: #0284c7;
+      background: #f0f9ff;
+    }
+    body.dark-theme .theme-toggle-btn.snow-active {
+      border-color: #38bdf8;
+      color: #7dd3fc;
+      background: #172a3a;
+    }
+
+    /* Слой снежинок */
+    #snow_canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 950;
     }
 
     /* Аккордеоны */
@@ -239,7 +260,7 @@
         background: #fff !important;
         color: #1e293b !important;
       }
-      .config-panel, .kp-actions, .modal-overlay { display: none !important; }
+      .config-panel, .kp-actions, .modal-overlay, #snow_canvas { display: none !important; }
       .app-container { box-shadow: none; max-width: 100%; }
       .preview-panel { width: 100%; padding: 0; max-height: none; overflow: visible; }
     }
@@ -247,14 +268,19 @@
 </head>
 <body>
 
+<canvas id="snow_canvas"></canvas>
+
 <div class="app-container">
   <!-- ЛЕВАЯ ПАНЕЛЬ -->
   <div class="config-panel">
     <div class="top-header">
       <h2>Настройка КП</h2>
       <div class="top-header-actions">
+        <button class="theme-toggle-btn" id="snow_toggle_btn" onclick="toggleSnow()" title="Включить/выключить снег" aria-label="Снег">
+          <!-- Иконка снежинки подставляется скриптом -->
+        </button>
         <button class="theme-toggle-btn" id="theme_toggle_btn" onclick="toggleTheme()" title="Переключить тему" aria-label="Переключить тему">
-          <!-- Иконка подставляется скриптом -->
+          <!-- Иконка темы подставляется скриптом -->
         </button>
         <button class="btn btn-red" onclick="resetCalculator(true)">ОБНУЛИТЬ РАСЧЕТ</button>
       </div>
@@ -532,6 +558,7 @@
 /* ТЁМНАЯ ТЕМА */
 const MOON_SVG = '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
 const SUN_SVG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const SNOW_BTN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/><polyline points="9 4 12 7 15 4"/><polyline points="15 20 12 17 9 20"/><polyline points="4 9 7 12 4 15"/><polyline points="20 15 17 12 20 9"/></svg>';
 
 function applyTheme(isDark) {
   document.body.classList.toggle('dark-theme', isDark);
@@ -546,6 +573,255 @@ function toggleTheme() {
   const isDark = !document.body.classList.contains('dark-theme');
   localStorage.setItem('ads_dark_theme', isDark ? '1' : '0');
   applyTheme(isDark);
+}
+
+/* НОВОГОДНИЕ СНЕЖИНКИ (8 УЗОРОВ, ПЛАВНОЕ ЗАТУХАНИЕ К СЕРЕДИНЕ ЭКРАНА) */
+let snowEnabled = true;
+let snowAnimId = null;
+let snowflakes = [];
+
+function applySnowState(enabled) {
+  snowEnabled = enabled;
+  const btn = document.getElementById('snow_toggle_btn');
+  const canvas = document.getElementById('snow_canvas');
+  if (btn) {
+    btn.innerHTML = SNOW_BTN_SVG;
+    btn.classList.toggle('snow-active', enabled);
+    btn.title = enabled ? 'Выключить снег' : 'Включить снег';
+  }
+  if (!canvas) return;
+  if (enabled) {
+    canvas.style.display = 'block';
+    startSnow();
+  } else {
+    canvas.style.display = 'none';
+    if (snowAnimId) {
+      cancelAnimationFrame(snowAnimId);
+      snowAnimId = null;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+}
+
+function toggleSnow() {
+  const next = !snowEnabled;
+  localStorage.setItem('ads_snow_enabled', next ? '1' : '0');
+  applySnowState(next);
+}
+
+function drawSnowflakePattern(ctx, pattern, r) {
+  ctx.beginPath();
+  switch (pattern) {
+    case 0: {
+      // Классическая 6-лучевая звёздочка с веточками
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        const cos = Math.cos(a), sin = Math.sin(a);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(cos * r, sin * r);
+        const bx = cos * r * 0.62, by = sin * r * 0.62;
+        const bLen = r * 0.34;
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a + 0.55) * bLen, by + Math.sin(a + 0.55) * bLen);
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a - 0.55) * bLen, by + Math.sin(a - 0.55) * bLen);
+      }
+      break;
+    }
+    case 1: {
+      // Двойные веточки (дендрит)
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        const cos = Math.cos(a), sin = Math.sin(a);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(cos * r, sin * r);
+        [0.45, 0.75].forEach((pos, idx) => {
+          const bx = cos * r * pos, by = sin * r * pos;
+          const bLen = r * (idx === 0 ? 0.32 : 0.22);
+          ctx.moveTo(bx, by);
+          ctx.lineTo(bx + Math.cos(a + 0.6) * bLen, by + Math.sin(a + 0.6) * bLen);
+          ctx.moveTo(bx, by);
+          ctx.lineTo(bx + Math.cos(a - 0.6) * bLen, by + Math.sin(a - 0.6) * bLen);
+        });
+      }
+      break;
+    }
+    case 2: {
+      // Кристалл с внутренним шестиугольником
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        const aNext = ((i + 1) * Math.PI) / 3;
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        ctx.moveTo(Math.cos(a) * r * 0.52, Math.sin(a) * r * 0.52);
+        ctx.lineTo(Math.cos(aNext) * r * 0.52, Math.sin(aNext) * r * 0.52);
+      }
+      break;
+    }
+    case 3: {
+      // Острая 8-лучевая снежинка (чередование длинных и коротких лучей)
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        const len = i % 2 === 0 ? r : r * 0.58;
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * len, Math.sin(a) * len);
+      }
+      break;
+    }
+    case 4: {
+      // Снежинка с ромбиками на концах лучей
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        const cos = Math.cos(a), sin = Math.sin(a);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(cos * r * 0.85, sin * r * 0.85);
+        const cx = cos * r * 0.78, cy = sin * r * 0.78;
+        const d = r * 0.24;
+        ctx.moveTo(cx + cos * d, cy + sin * d);
+        ctx.lineTo(cx + Math.cos(a + Math.PI / 2) * d * 0.7, cy + Math.sin(a + Math.PI / 2) * d * 0.7);
+        ctx.lineTo(cx - cos * d, cy - sin * d);
+        ctx.lineTo(cx - Math.cos(a + Math.PI / 2) * d * 0.7, cy - Math.sin(a + Math.PI / 2) * d * 0.7);
+        ctx.closePath();
+      }
+      break;
+    }
+    case 5: {
+      // Пушистая крестовая звёздочка с Y-наконечниками
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        const cos = Math.cos(a), sin = Math.sin(a);
+        const mx = cos * r * 0.68, my = sin * r * 0.68;
+        ctx.moveTo(0, 0);
+        ctx.lineTo(mx, my);
+        ctx.lineTo(mx + Math.cos(a + 0.45) * r * 0.35, my + Math.sin(a + 0.45) * r * 0.35);
+        ctx.moveTo(mx, my);
+        ctx.lineTo(mx + Math.cos(a - 0.45) * r * 0.35, my + Math.sin(a - 0.45) * r * 0.35);
+      }
+      break;
+    }
+    case 6: {
+      // Снежинка с колечком в центре и лучами
+      ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        ctx.moveTo(Math.cos(a) * r * 0.28, Math.sin(a) * r * 0.28);
+        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        const bx = Math.cos(a) * r * 0.68, by = Math.sin(a) * r * 0.68;
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a + 0.65) * r * 0.26, by + Math.sin(a + 0.65) * r * 0.26);
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a - 0.65) * r * 0.26, by + Math.sin(a - 0.65) * r * 0.26);
+      }
+      break;
+    }
+    default: {
+      // Изящная папоротниковая снежинка с двойным контуром
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        const aNext = ((i + 1) * Math.PI) / 3;
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        ctx.moveTo(Math.cos(a) * r * 0.38, Math.sin(a) * r * 0.38);
+        ctx.lineTo(Math.cos(aNext) * r * 0.38, Math.sin(aNext) * r * 0.38);
+        ctx.moveTo(Math.cos(a) * r * 0.72, Math.sin(a) * r * 0.72);
+        ctx.lineTo(Math.cos(aNext) * r * 0.72, Math.sin(aNext) * r * 0.72);
+      }
+      break;
+    }
+  }
+  ctx.stroke();
+}
+
+function createSnowflake(w, h, startRandomY) {
+  const maxDepth = h * (0.50 + Math.random() * 0.14); // Пропадают в районе 50%–64% высоты окна
+  return {
+    x: Math.random() * w,
+    y: startRandomY ? Math.random() * maxDepth : -12 - Math.random() * 60,
+    r: 4.5 + Math.random() * 4.2,
+    speedY: 0.35 + Math.random() * 0.55,
+    swayAmp: 0.25 + Math.random() * 0.45,
+    swayFreq: 0.008 + Math.random() * 0.012,
+    phase: Math.random() * Math.PI * 2,
+    rot: Math.random() * Math.PI * 2,
+    rotSpeed: (Math.random() - 0.5) * 0.014,
+    pattern: Math.floor(Math.random() * 8),
+    baseAlpha: 0.55 + Math.random() * 0.35,
+    maxDepth: maxDepth
+  };
+}
+
+function startSnow() {
+  const canvas = document.getElementById('snow_canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.removeEventListener('resize', resizeCanvas);
+  window.addEventListener('resize', resizeCanvas);
+
+  const count = Math.min(48, Math.max(28, Math.floor(window.innerWidth / 36)));
+  if (snowflakes.length === 0) {
+    for (let i = 0; i < count; i++) {
+      snowflakes.push(createSnowflake(canvas.width, canvas.height, true));
+    }
+  }
+
+  if (snowAnimId) cancelAnimationFrame(snowAnimId);
+
+  function animate() {
+    if (!snowEnabled) return;
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const isDark = document.body.classList.contains('dark-theme');
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    for (let i = 0; i < snowflakes.length; i++) {
+      const f = snowflakes[i];
+      f.y += f.speedY;
+      f.phase += f.swayFreq;
+      f.x += Math.sin(f.phase) * f.swayAmp;
+      f.rot += f.rotSpeed;
+
+      // Плавное появление сверху и плавное растворение к половине / чуть ниже половины экрана
+      const progress = f.y / f.maxDepth;
+      let fade = 1;
+      if (f.y < 25) {
+        fade = Math.max(0, (f.y + 15) / 40);
+      } else if (progress > 0.58) {
+        fade = Math.max(0, 1 - (progress - 0.58) / 0.42);
+      }
+
+      if (progress >= 1 || f.x < -20 || f.x > w + 20) {
+        snowflakes[i] = createSnowflake(w, h, false);
+        continue;
+      }
+
+      const alpha = f.baseAlpha * fade;
+      if (alpha <= 0.01) continue;
+
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.rotate(f.rot);
+      ctx.lineWidth = f.r > 7 ? 1.2 : 1.0;
+      ctx.strokeStyle = isDark
+        ? `rgba(241, 245, 249, ${alpha.toFixed(3)})`
+        : `rgba(96, 165, 250, ${(alpha * 0.85).toFixed(3)})`;
+      drawSnowflakePattern(ctx, f.pattern, f.r);
+      ctx.restore();
+    }
+
+    snowAnimId = requestAnimationFrame(animate);
+  }
+
+  animate();
 }
 
 /* РАСЦЕНКИ РЕГИОНОВ ДОСТАВКИ */
@@ -850,6 +1126,8 @@ function getDefaultIns100Price(prod) {
 function init() {
   const savedTheme = localStorage.getItem('ads_dark_theme') === '1';
   applyTheme(savedTheme);
+  const savedSnow = localStorage.getItem('ads_snow_enabled');
+  applySnowState(savedSnow === null ? true : savedSnow === '1');
   state.modalDate = getTodayString();
   renderPlans();
   renderDynamicOptions();
