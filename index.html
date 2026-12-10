@@ -825,6 +825,18 @@ function getTodayString() {
   return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()} г.`;
 }
 
+/* Внутренний размер с учётом утепления 100 мм (-0,1 м по каждой стороне) */
+function getEffectiveInnerDim(prod) {
+  if (state.insulation === 'ins100' && state.innerChoice !== 'in_none') {
+    return prod.innerDim.replace(/(\d+(?:,\d+)?)/g, (match) => {
+      const decimals = match.includes(',') ? match.split(',')[1].length : 1;
+      const val = parseFloat(match.replace(',', '.')) - 0.1;
+      return val.toFixed(decimals).replace('.', ',');
+    });
+  }
+  return prod.innerDim;
+}
+
 /* Вспомогательный расчет стоимости утепления 100 мм */
 function getDefaultIns100Price(prod) {
   if (prod.insulationPrices && prod.insulationPrices.ins100 !== undefined) {
@@ -1343,6 +1355,7 @@ function onModalHeadChange() {
 function updateKP() {
   const prod = PRODUCTS_DATA[state.selectedSize];
   const isBk = prod.type === 'bk';
+  const effectiveInnerDim = getEffectiveInnerDim(prod);
   const tbody = document.getElementById('kp_table_body');
   tbody.innerHTML = '';
 
@@ -1507,7 +1520,7 @@ function updateKP() {
   let mainItemHtml = `
     <div class="tech-sheet-title">Новая(ый) ${prod.name} ${document.getElementById('is_raspashonka').checked ? '(РАСПАШОНКА)' : ''}</div>
     <div class="tech-sheet-body">
-      <div><strong>Внутренний размер:</strong> ${prod.innerDim}</div>
+      <div><strong>Внутренний размер:</strong> ${effectiveInnerDim}</div>
       <div><strong>Каркас:</strong> ${frameDesc}</div>
       <div><strong>Внешняя отделка:</strong> ${outerDesc}</div>
       <div><strong>Внутренняя отделка:</strong> ${innerTpl.name}</div>
@@ -1597,7 +1610,7 @@ function updateKP() {
   document.getElementById('kp_out_order').textContent = document.getElementById('client_order').value || '';
   document.getElementById('kp_out_addr').textContent = document.getElementById('client_addr').value || '';
   document.getElementById('kp_out_size').textContent = prod.name;
-  document.getElementById('kp_out_inner_dim').textContent = prod.innerDim;
+  document.getElementById('kp_out_inner_dim').textContent = effectiveInnerDim;
 
   const currentPlan = PLANS.find(p => p.id === state.selectedPlan) || PLANS[0];
   document.getElementById('kp_plan_title').textContent = currentPlan.name;
@@ -1696,6 +1709,7 @@ function rebuildModalText() {
   const type = state.currentModalType;
   const prod = PRODUCTS_DATA[state.selectedSize];
   const isBk = prod.type === 'bk';
+  const effectiveInnerDim = getEffectiveInnerDim(prod);
   const dateVal = document.getElementById('m_head_date').value || getTodayString();
   const deposit = parseInt(document.getElementById('m_head_deposit').value) || 0;
   const cName = (document.getElementById('m_head_name').value || '').trim();
@@ -1844,7 +1858,7 @@ function rebuildModalText() {
     }
     
     text += `Новая ${prod.name} ${isRasp ? '(РАСПАШОНКА)' : ''} ${bQty > 1 ? `(${bQty} шт.)` : ''}\n`;
-    text += `Внутренний размер: ${prod.innerDim}\n\n`;
+    text += `Внутренний размер: ${effectiveInnerDim}\n\n`;
 
     if (!isBk) {
       text += `Комплектация бытовки:\n`;
@@ -1904,7 +1918,7 @@ function rebuildModalText() {
     /* ЗАЯВКА ДЛЯ КЛИЕНТА */
     text += `Заявка на ${dateVal}\n\n`;
     text += `Новая ${prod.name} ${isRasp ? '(РАСПАШОНКА)' : ''} ${bQty > 1 ? `(${bQty} шт.)` : ''}\n`;
-    text += `Внутренний размер: ${prod.innerDim}\n\n`;
+    text += `Внутренний размер: ${effectiveInnerDim}\n\n`;
 
     if (!isBk) {
       text += `Комплектация деревянного каркаса:\n`;
