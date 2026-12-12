@@ -555,6 +555,8 @@
 </div>
 
 <script>
+const STATE_STORAGE_KEY = 'ads_calc_state_v1';
+
 /* ТЁМНАЯ ТЕМА */
 const MOON_SVG = '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
 const SUN_SVG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -614,7 +616,6 @@ function drawSnowflakePattern(ctx, pattern, r) {
   ctx.beginPath();
   switch (pattern) {
     case 0: {
-      // Классическая 6-лучевая звёздочка с веточками
       for (let i = 0; i < 6; i++) {
         const a = (i * Math.PI) / 3;
         const cos = Math.cos(a), sin = Math.sin(a);
@@ -630,7 +631,6 @@ function drawSnowflakePattern(ctx, pattern, r) {
       break;
     }
     case 1: {
-      // Двойные веточки (дендрит)
       for (let i = 0; i < 6; i++) {
         const a = (i * Math.PI) / 3;
         const cos = Math.cos(a), sin = Math.sin(a);
@@ -648,7 +648,6 @@ function drawSnowflakePattern(ctx, pattern, r) {
       break;
     }
     case 2: {
-      // Кристалл с внутренним шестиугольником
       for (let i = 0; i < 6; i++) {
         const a = (i * Math.PI) / 3;
         const aNext = ((i + 1) * Math.PI) / 3;
@@ -660,7 +659,6 @@ function drawSnowflakePattern(ctx, pattern, r) {
       break;
     }
     case 3: {
-      // Острая 8-лучевая снежинка (чередование длинных и коротких лучей)
       for (let i = 0; i < 8; i++) {
         const a = (i * Math.PI) / 4;
         const len = i % 2 === 0 ? r : r * 0.58;
@@ -670,7 +668,6 @@ function drawSnowflakePattern(ctx, pattern, r) {
       break;
     }
     case 4: {
-      // Снежинка с ромбиками на концах лучей
       for (let i = 0; i < 6; i++) {
         const a = (i * Math.PI) / 3;
         const cos = Math.cos(a), sin = Math.sin(a);
@@ -687,7 +684,6 @@ function drawSnowflakePattern(ctx, pattern, r) {
       break;
     }
     case 5: {
-      // Пушистая крестовая звёздочка с Y-наконечниками
       for (let i = 0; i < 6; i++) {
         const a = (i * Math.PI) / 3;
         const cos = Math.cos(a), sin = Math.sin(a);
@@ -701,7 +697,6 @@ function drawSnowflakePattern(ctx, pattern, r) {
       break;
     }
     case 6: {
-      // Снежинка с колечком в центре и лучами
       ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
       for (let i = 0; i < 6; i++) {
         const a = (i * Math.PI) / 3;
@@ -716,7 +711,6 @@ function drawSnowflakePattern(ctx, pattern, r) {
       break;
     }
     default: {
-      // Изящная папоротниковая снежинка с двойным контуром
       for (let i = 0; i < 6; i++) {
         const a = (i * Math.PI) / 3;
         const aNext = ((i + 1) * Math.PI) / 3;
@@ -734,7 +728,7 @@ function drawSnowflakePattern(ctx, pattern, r) {
 }
 
 function createSnowflake(w, h, startRandomY) {
-  const maxDepth = h * (0.50 + Math.random() * 0.14); // Пропадают в районе 50%–64% высоты окна
+  const maxDepth = h * (0.50 + Math.random() * 0.14);
   return {
     x: Math.random() * w,
     y: startRandomY ? Math.random() * maxDepth : -12 - Math.random() * 60,
@@ -790,7 +784,6 @@ function startSnow() {
       f.x += Math.sin(f.phase) * f.swayAmp;
       f.rot += f.rotSpeed;
 
-      // Плавное появление сверху и плавное растворение к половине / чуть ниже половины экрана
       const progress = f.y / f.maxDepth;
       let fade = 1;
       if (f.y < 25) {
@@ -853,67 +846,67 @@ const INNER_OPTIONS_TEMPLATES = [
 const PRODUCTS_DATA = {
   wood_2: {
     name: 'Бытовка 2 х 2.3 м (по крыше)', innerDim: '1,7 х 2,1 м', type: 'wood', blocksGift: 4, frameUpgradePrice: 9000,
-    outerPrices: { prof: 68000, vagC: 63000, vagB: 72000, imit: 69000 },
+    outerPrices: { prof: 58000, vagC: 53000, vagB: 62000, imit: 59000 },
     innerPricesMap: { org_in: 0, none_in: -4000, osb_in: 7000, vagC_in: 9000, vagB_in: 28000, imit_in: 15000, mdf_in: 41500 },
-    insulationPrices: { ins50: 0, rock50: 10000 }
+    insulationPrices: { ins50: 0, ins100: 12000, rock50: 10000 }
   },
   wood_3: {
     name: 'Бытовка 3 х 2.3 м (по крыше)', innerDim: '2,7 х 2,1 м', type: 'wood', blocksGift: 4, frameUpgradePrice: 10000,
-    outerPrices: { prof: 81000, vagC: 76000, vagB: 87000, imit: 82000 },
+    outerPrices: { prof: 71000, vagC: 66000, vagB: 77000, imit: 72000 },
     innerPricesMap: { org_in: 0, none_in: -4000, osb_in: 10000, vagC_in: 12000, vagB_in: 33000, imit_in: 20000, mdf_in: 47000 },
-    insulationPrices: { ins50: 0, rock50: 15000 }
+    insulationPrices: { ins50: 0, ins100: 16000, rock50: 15000 }
   },
   wood_4: {
     name: 'Бытовка 4 х 2.3 м (по крыше)', innerDim: '3,7 х 2,1 м', type: 'wood', blocksGift: 4, frameUpgradePrice: 11000,
-    outerPrices: { prof: 88000, vagC: 83000, vagB: 96000, imit: 89000 },
+    outerPrices: { prof: 78000, vagC: 73000, vagB: 86000, imit: 79000 },
     innerPricesMap: { org_in: 0, none_in: -4000, osb_in: 13000, vagC_in: 15000, vagB_in: 38000, imit_in: 24000, mdf_in: 51000 },
-    insulationPrices: { ins50: 0, rock50: 18000 }
+    insulationPrices: { ins50: 0, ins100: 16000, rock50: 18000 }
   },
   wood_5: {
     name: 'Бытовка 5 х 2.3 м (по крыше)', innerDim: '4,7 х 2,1 м', type: 'wood', blocksGift: 6, frameUpgradePrice: 11000,
-    outerPrices: { prof: 96000, vagC: 91000, vagB: 106000, imit: 98000 },
+    outerPrices: { prof: 86000, vagC: 81000, vagB: 96000, imit: 88000 },
     innerPricesMap: { org_in: 0, none_in: -4000, osb_in: 16000, vagC_in: 21000, vagB_in: 46000, imit_in: 28000, mdf_in: 59000 },
-    insulationPrices: { ins50: 0, rock50: 22000 }
+    insulationPrices: { ins50: 0, ins100: 18000, rock50: 22000 }
   },
   wood_6: {
     name: 'Бытовка 6 х 2.3 м (по крыше)', innerDim: '5,7 х 2,1 м', type: 'wood', blocksGift: 6, frameUpgradePrice: 12000,
-    outerPrices: { prof: 98000, vagC: 93000, vagB: 111000, imit: 99000 },
+    outerPrices: { prof: 88000, vagC: 83000, vagB: 101000, imit: 89000 },
     innerPricesMap: { org_in: 0, none_in: -4000, osb_in: 18000, vagC_in: 22000, vagB_in: 50000, imit_in: 31000, mdf_in: 65000 },
-    insulationPrices: { ins50: 0, rock50: 24000 }
+    insulationPrices: { ins50: 0, ins100: 19000, rock50: 24000 }
   },
   wood_7: {
     name: 'Бытовка 7 х 2.3 м (по крыше)', innerDim: '6,7 х 2,1 м', type: 'wood', blocksGift: 8, frameUpgradePrice: 13000,
-    outerPrices: { prof: 122000, vagC: 117000, vagB: 132000, imit: 124000 },
+    outerPrices: { prof: 112000, vagC: 107000, vagB: 122000, imit: 114000 },
     innerPricesMap: { org_in: 0, none_in: -4000, osb_in: 21000, vagC_in: 23000, vagB_in: 58000, imit_in: 33000, mdf_in: 65000 },
-    insulationPrices: { ins50: 0, rock50: 30000 }
+    insulationPrices: { ins50: 0, ins100: 23000, rock50: 30000 }
   },
   bk_3: {
     name: 'Блок-контейнер 3 х 2.4 м', innerDim: '2,8 х 2,2 м', type: 'bk', blocksGift: 4, frameUpgradePrice: 0,
-    outerPrices: { prof: 109000 },
+    outerPrices: { prof: 94000 },
     innerPricesMap: { org_in: 0, none_in: -4000, osb_in: 13000, vagC_in: 12000, vagB_in: 33000, imit_in: 20000, mdf_in: 47000 },
     insulationPrices: { ins50: 0, ins100: 16000, rock50: 16000 }
   },
   bk_4: {
     name: 'Блок-контейнер 4 х 2.4 м', innerDim: '3,8 х 2,2 м', type: 'bk', blocksGift: 4, frameUpgradePrice: 0,
-    outerPrices: { prof: 114000 },
+    outerPrices: { prof: 99000 },
     innerPricesMap: { org_in: 0, none_in: -4000, osb_in: 13000, vagC_in: 15000, vagB_in: 38000, imit_in: 24000, mdf_in: 51000 },
     insulationPrices: { ins50: 0, ins100: 16000, rock50: 18000 }
   },
   bk_5: {
     name: 'Блок-контейнер 5 х 2.4 м', innerDim: '4,8 х 2,2 м', type: 'bk', blocksGift: 6, frameUpgradePrice: 0,
-    outerPrices: { prof: 119000 },
+    outerPrices: { prof: 104000 },
     innerPricesMap: { org_in: 0, none_in: -4000, osb_in: 17000, vagC_in: 21000, vagB_in: 46000, imit_in: 28000, mdf_in: 59000 },
     insulationPrices: { ins50: 0, ins100: 18000, rock50: 22000 }
   },
   bk_6: {
     name: 'Блок-контейнер 5.85 х 2.4 х 2.4 м', innerDim: '5,65 х 2,2 м', type: 'bk', blocksGift: 6, frameUpgradePrice: 0,
-    outerPrices: { prof: 124000 },
+    outerPrices: { prof: 109000 },
     innerPricesMap: { org_in: 0, none_in: -4000, osb_in: 18000, vagC_in: 22000, vagB_in: 50000, imit_in: 31000, mdf_in: 65000 },
     insulationPrices: { ins50: 0, ins100: 19000, rock50: 24000 }
   },
   bk_7: {
     name: 'Блок-контейнер 7 х 2.4 м', innerDim: '6,8 х 2,2 м', type: 'bk', blocksGift: 8, frameUpgradePrice: 0,
-    outerPrices: { prof: 151000 },
+    outerPrices: { prof: 136000 },
     innerPricesMap: { org_in: 0, none_in: -4000, osb_in: 23000, vagC_in: 23000, vagB_in: 58000, imit_in: 33000, mdf_in: 65000 },
     insulationPrices: { ins50: 0, ins100: 23000, rock50: 30000 }
   }
@@ -1063,36 +1056,127 @@ const ALL_EXTRAS = [];
 EXTRA_CATEGORIES.forEach(cat => cat.items.forEach(it => ALL_EXTRAS.push(it)));
 
 /* СОСТОЯНИЕ */
-let state = {
-  selectedSize: 'wood_3',
-  isRaspashonka: false,
-  selectedPlan: 'plan_0',
-  showAllPlans: false,
-  frameType: 'frame_50',
-  innerChoice: 'in_org',
-  outerChoice: 'prof',
-  insulation: 'ins50',
-  baseQty: 1,
-  innerQty: 1,
-  insQty: 1,
-  frameQty: 1,
-  profColor: 'Оцинкованный',
-  cornersColor: 'Коричневый',
-  antisepticColor: 'Коричневый',
-  customPrices: {},
-  extrasChecked: {},
-  extrasQty: {},
-  customNames: {},
-  deliveryIncluded: true,
-  deliveryRegion: 'ramenskoe',
-  deliveryKm: 0,
-  deliveryCount: 1,
-  deliveryPrice: 16000,
-  taxMode: null,
-  currentModalType: 'prod',
-  depositVal: 3000,
-  modalDate: ''
-};
+function getDefaultState() {
+  return {
+    selectedSize: 'wood_3',
+    isRaspashonka: false,
+    selectedPlan: 'plan_0',
+    showAllPlans: false,
+    frameType: 'frame_50',
+    innerChoice: 'in_org',
+    outerChoice: 'prof',
+    insulation: 'ins50',
+    baseQty: 1,
+    innerQty: 1,
+    insQty: 1,
+    frameQty: 1,
+    profColor: 'Оцинкованный',
+    cornersColor: 'Коричневый',
+    antisepticColor: 'Коричневый',
+    customPrices: {},
+    extrasChecked: {},
+    extrasQty: {},
+    customNames: {},
+    deliveryIncluded: true,
+    deliveryRegion: 'ramenskoe',
+    deliveryKm: 0,
+    deliveryCount: 1,
+    deliveryPrice: 16000,
+    taxMode: null,
+    currentModalType: 'prod',
+    depositVal: 3000,
+    modalDate: ''
+  };
+}
+
+let state = getDefaultState();
+let isRestoring = false;
+
+/* СОХРАНЕНИЕ И ЗАГРУЗКА СОСТОЯНИЯ В LOCALSTORAGE */
+function saveState() {
+  if (isRestoring) return;
+  try {
+    const collapsedSections = Array.from(document.querySelectorAll('.section-wrap.collapsed')).map(el => el.id);
+    const payload = {
+      state: {
+        ...state,
+        isRaspashonka: !!(document.getElementById('is_raspashonka') && document.getElementById('is_raspashonka').checked),
+        deliveryIncluded: !!(document.getElementById('delivery_included') && document.getElementById('delivery_included').checked)
+      },
+      fields: {
+        client_name: document.getElementById('client_name').value,
+        client_phone: document.getElementById('client_phone').value,
+        client_order: document.getElementById('client_order').value,
+        client_addr: document.getElementById('client_addr').value,
+        kp_note: document.getElementById('kp_note').value
+      },
+      hidePrices: document.body.classList.contains('hide-prices'),
+      collapsedSections: collapsedSections
+    };
+    localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(payload));
+  } catch (e) {
+    console.warn('Ошибка сохранения состояния:', e);
+  }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STATE_STORAGE_KEY);
+    if (!raw) return false;
+    const saved = JSON.parse(raw);
+    if (!saved || !saved.state) return false;
+
+    isRestoring = true;
+    const defaults = getDefaultState();
+    state = {
+      ...defaults,
+      ...saved.state,
+      customPrices: saved.state.customPrices || {},
+      extrasChecked: saved.state.extrasChecked || {},
+      extrasQty: saved.state.extrasQty || {},
+      customNames: saved.state.customNames || {}
+    };
+
+    if (!PRODUCTS_DATA[state.selectedSize]) {
+      state.selectedSize = 'wood_3';
+    }
+
+    document.getElementById('size_select').value = state.selectedSize;
+    document.getElementById('is_raspashonka').checked = !!state.isRaspashonka;
+
+    if (saved.fields) {
+      document.getElementById('client_name').value = saved.fields.client_name || '';
+      document.getElementById('client_phone').value = saved.fields.client_phone || '';
+      document.getElementById('client_order').value = saved.fields.client_order || '';
+      document.getElementById('client_addr').value = saved.fields.client_addr || '';
+      document.getElementById('kp_note').value = saved.fields.kp_note || '';
+    }
+
+    document.getElementById('delivery_included').checked = state.deliveryIncluded !== false;
+    document.getElementById('delivery_region').value = DELIVERY_RATES[state.deliveryRegion] ? state.deliveryRegion : 'ramenskoe';
+    document.getElementById('delivery_km').value = state.deliveryKm !== undefined ? state.deliveryKm : 0;
+    document.getElementById('delivery_count').value = state.deliveryCount !== undefined ? state.deliveryCount : 1;
+    document.getElementById('delivery_price').value = state.deliveryPrice !== undefined ? state.deliveryPrice : 16000;
+
+    document.getElementById('tax_13').checked = state.taxMode === '13';
+    document.getElementById('tax_22').checked = state.taxMode === '22';
+
+    document.body.classList.toggle('hide-prices', !!saved.hidePrices);
+
+    if (Array.isArray(saved.collapsedSections)) {
+      document.querySelectorAll('.section-wrap').forEach(el => {
+        el.classList.toggle('collapsed', saved.collapsedSections.includes(el.id));
+      });
+    }
+
+    isRestoring = false;
+    return true;
+  } catch (e) {
+    isRestoring = false;
+    console.warn('Ошибка восстановления состояния:', e);
+    return false;
+  }
+}
 
 /* Функция для получения сегодняшней даты (для КП и Заявок) */
 function getTodayString() {
@@ -1128,11 +1212,17 @@ function init() {
   applyTheme(savedTheme);
   const savedSnow = localStorage.getItem('ads_snow_enabled');
   applySnowState(savedSnow === null ? true : savedSnow === '1');
-  state.modalDate = getTodayString();
+
+  const hasSaved = loadState();
+  if (!state.modalDate) state.modalDate = getTodayString();
+
   renderPlans();
   renderDynamicOptions();
-  onDeliveryParamsChanged();
-  updateKP();
+  if (!hasSaved) {
+    onDeliveryParamsChanged();
+  } else {
+    updateKP();
+  }
 }
 
 function getExtraPrice(id, defaultPrice) {
@@ -1171,20 +1261,23 @@ function getExtraPrice(id, defaultPrice) {
     return 7000;
   }
   if (id === 'assembly_site') {
-    return -1; // Динамический расчет: 27% от отделки снаружи для дерева, 50% от бытовки для БК
+    return -1;
   }
   return defaultPrice;
 }
 
 function toggleSection(secId) {
   const el = document.getElementById(secId);
-  if (el) el.classList.toggle('collapsed');
+  if (el) {
+    el.classList.toggle('collapsed');
+    saveState();
+  }
 }
 
 function onSizeChanged() {
   state.selectedSize = document.getElementById('size_select').value;
   state.customPrices = {};
-  state.frameType = 'frame_50';
+  state.frameType = state.insulation === 'rock50' ? 'frame_100' : 'frame_50';
   state.outerChoice = 'prof';
   state.innerChoice = 'in_org';
   
@@ -1236,6 +1329,7 @@ function renderPlans() {
 function toggleMorePlans() {
   state.showAllPlans = !state.showAllPlans;
   renderPlans();
+  saveState();
 }
 
 function changeBaseQty(val) {
@@ -1422,11 +1516,27 @@ function renderDynamicOptions() {
       </div>
     `;
   } else {
-    const isThickInsulation = state.insulation === 'rock50' || state.insulation === 'ins100';
+    const isIns100 = state.insulation === 'ins100';
+    const isRock50 = state.insulation === 'rock50';
+    const isThickInsulation = isIns100 || isRock50;
+    const isFr100Checked = isThickInsulation || state.frameType === 'frame_100';
+
+    let fr100Note = '';
+    if (isIns100) {
+      fr100Note = '<span style="color:#16a34a; font-size:11px;">[Включено в утепление 100 мм]</span>';
+    } else if (isRock50) {
+      fr100Note = '<span style="color:#16a34a; font-size:11px;">[Автоматически при кам. вате]</span>';
+    }
+
+    const fr100PriceControl = isIns100
+      ? `<span class="hideable-price" style="font-weight:700; width:80px; text-align:right; color:#16a34a;">включено</span>`
+      : `<input type="number" class="price-custom-input hideable-price" value="${getP('frame_100', prod.frameUpgradePrice)}" oninput="setCustomPrice('frame_100', this.value)">
+         <button class="reset-sub-btn" onclick="resetCustomPrice('frame_100', ${prod.frameUpgradePrice})">сброс</button>`;
+
     frameBox.innerHTML = `
       <div class="option-row ${isThickInsulation ? 'disabled' : ''}">
         <div class="option-left">
-          <input type="radio" name="frame_sel" id="fr_50" ${state.frameType === 'frame_50' ? 'checked' : ''} ${isThickInsulation ? 'disabled' : ''} onchange="state.frameType='frame_50'; updateKP();">
+          <input type="radio" name="frame_sel" id="fr_50" ${!isFr100Checked ? 'checked' : ''} ${isThickInsulation ? 'disabled' : ''} onchange="state.frameType='frame_50'; updateKP();">
           <label for="fr_50">Каркас 50х50 из бруса (стандарт)</label>
         </div>
         <div class="option-right">
@@ -1436,13 +1546,12 @@ function renderDynamicOptions() {
       </div>
       <div class="option-row">
         <div class="option-left">
-          <input type="radio" name="frame_sel" id="fr_100" ${state.frameType === 'frame_100' ? 'checked' : ''} onchange="state.frameType='frame_100'; updateKP();">
-          <label for="fr_100">Замена каркаса с 50х50 на 100х50 ${isThickInsulation ? '<span style="color:#16a34a; font-size:11px;">[Автоматически при утеплении 100мм или кам. вате]</span>' : ''}</label>
+          <input type="radio" name="frame_sel" id="fr_100" ${isFr100Checked ? 'checked' : ''} onchange="state.frameType='frame_100'; updateKP();">
+          <label for="fr_100">Замена каркаса с 50х50 на 100х50 ${fr100Note}</label>
         </div>
         <div class="option-right">
           <input type="number" min="1" max="50" class="qty-input" value="${state.frameQty}" oninput="changeSectionQty('frameQty', this.value)">
-          <input type="number" class="price-custom-input hideable-price" value="${getP('frame_100', prod.frameUpgradePrice)}" oninput="setCustomPrice('frame_100', this.value)">
-          <button class="reset-sub-btn" onclick="resetCustomPrice('frame_100', ${prod.frameUpgradePrice})">сброс</button>
+          ${fr100PriceControl}
         </div>
       </div>
     `;
@@ -1506,7 +1615,7 @@ function renderDynamicOptions() {
 
 function onInsulationChange(mode) {
   state.insulation = mode;
-  if (mode === 'rock50' || mode === 'ins100') {
+  if (mode === 'rock50') {
     state.frameType = 'frame_100';
   }
   renderDynamicOptions();
@@ -1667,10 +1776,14 @@ function updateKP() {
   }
   equipmentTotal += innerCost;
 
-  // 5. Каркас
+  // 5. Каркас (при утеплении 100 мм каркас 100х50 уже входит в стоимость утепления)
+  const isIns100 = state.insulation === 'ins100';
+  const hasReinforcedFrame = !isBk && (isIns100 || state.frameType === 'frame_100');
   let frameDesc = 'Каркас 50х50 из бруса естественной влажности';
-  if (!isBk && state.frameType === 'frame_100') {
-    equipmentTotal += getP('frame_100', prod.frameUpgradePrice) * frQty;
+  if (hasReinforcedFrame) {
+    if (!isIns100) {
+      equipmentTotal += getP('frame_100', prod.frameUpgradePrice) * frQty;
+    }
     frameDesc = 'Каркас 100х50 из бруса (усиленный)';
   } else if (isBk) {
     frameDesc = 'Каркас сварной: швеллер 100х50х3мм, стойки - уголок 63х63х3мм';
@@ -1727,7 +1840,7 @@ function updateKP() {
   if (isBk && state.outerChoice === 'prof' && state.profColor !== 'Оцинкованный') {
     chosenFeaturesList.push(`<span style="color:red; font-weight:bold;">❗</span> Цветной профлист (${state.profColor}) ${bQty > 1 ? `(${bQty} шт.)` : ''}`);
   }
-  if (!isBk && state.frameType === 'frame_100') {
+  if (hasReinforcedFrame) {
     chosenFeaturesList.push(`<span style="color:red; font-weight:bold;">❗</span> Каркас: 100х50 из бруса (усиленный) ${frQty > 1 ? `(${frQty} шт.)` : ''}`);
   }
   if (state.innerChoice !== 'in_org') {
@@ -1905,14 +2018,21 @@ function updateKP() {
 
   document.getElementById('left_total').textContent = finalTotal.toLocaleString('ru-RU');
   document.getElementById('kp_total_sum').textContent = `${finalTotal.toLocaleString('ru-RU')} руб.`;
+
+  saveState();
 }
 
 function toggleHidePrices() {
   document.body.classList.toggle('hide-prices');
+  saveState();
 }
 
 function resetCalculator(ask) {
   if (ask && !confirm('Очистить все данные расчёта?')) return;
+  localStorage.removeItem(STATE_STORAGE_KEY);
+  document.body.classList.remove('hide-prices');
+  document.querySelectorAll('.section-wrap').forEach(el => el.classList.remove('collapsed'));
+
   document.getElementById('client_name').value = '';
   document.getElementById('client_phone').value = '';
   document.getElementById('client_order').value = '';
@@ -1930,36 +2050,9 @@ function resetCalculator(ask) {
   document.getElementById('tax_13').checked = false;
   document.getElementById('tax_22').checked = false;
 
-  state = {
-    selectedSize: 'wood_3',
-    isRaspashonka: false,
-    selectedPlan: 'plan_0',
-    showAllPlans: false,
-    frameType: 'frame_50',
-    innerChoice: 'in_org',
-    outerChoice: 'prof',
-    insulation: 'ins50',
-    baseQty: 1,
-    innerQty: 1,
-    insQty: 1,
-    frameQty: 1,
-    profColor: 'Оцинкованный',
-    cornersColor: 'Коричневый',
-    antisepticColor: 'Коричневый',
-    customPrices: {},
-    extrasChecked: {},
-    extrasQty: {},
-    customNames: {},
-    deliveryIncluded: true,
-    deliveryRegion: 'ramenskoe',
-    deliveryKm: 0,
-    deliveryCount: 1,
-    deliveryPrice: 16000,
-    taxMode: null,
-    currentModalType: 'prod',
-    depositVal: 3000,
-    modalDate: getTodayString()
-  };
+  state = getDefaultState();
+  state.modalDate = getTodayString();
+
   document.getElementById('size_select').value = 'wood_3';
   renderPlans();
   renderDynamicOptions();
@@ -2000,12 +2093,14 @@ function rebuildModalText() {
   const inQty = state.innerQty || 1;
   const insQ = state.insQty || 1;
   const frQty = state.frameQty || 1;
+  const isIns100 = state.insulation === 'ins100';
+  const hasReinforcedFrame = !isBk && (isIns100 || state.frameType === 'frame_100');
 
   let equipmentTotal = getP('out_' + state.outerChoice, prod.outerPrices[state.outerChoice]) * bQty;
   if (isBk && state.outerChoice === 'prof' && state.profColor !== 'Оцинкованный') {
     equipmentTotal += getP('bk_prof_color', 7000) * bQty;
   }
-  if (!isBk && state.frameType === 'frame_100') {
+  if (hasReinforcedFrame && !isIns100) {
     equipmentTotal += getP('frame_100', prod.frameUpgradePrice) * frQty;
   }
   
@@ -2106,7 +2201,7 @@ function rebuildModalText() {
   if (bQty > 1) extrasList.push(`❗ Количество модулей: ${bQty} шт.`);
   if (isRasp) extrasList.push(`❗ Планировка: РАСПАШОНКА`);
   if (isBk && state.outerChoice === 'prof' && state.profColor !== 'Оцинкованный') extrasList.push(`❗ Цветной профлист (${state.profColor}) ${bQty > 1 ? `(${bQty} шт.)` : ''}`);
-  if (!isBk && state.frameType === 'frame_100') extrasList.push(`❗ Каркас: 100х50 из бруса (усиленный) ${frQty > 1 ? `(${frQty} шт.)` : ''}`);
+  if (hasReinforcedFrame) extrasList.push(`❗ Каркас: 100х50 из бруса (усиленный) ${frQty > 1 ? `(${frQty} шт.)` : ''}`);
   if (state.innerChoice !== 'in_org') extrasList.push(`❗ Внутренняя отделка: ${innerTpl.name} ${inQty > 1 ? `(${inQty} шт.)` : ''}`);
   if (state.insulation === 'ins100' && state.innerChoice !== 'in_none') extrasList.push(`❗ Утепление: 100 мм минеральной ватой (пол, стены, потолок) ${insQ > 1 ? `(${insQ} шт.)` : ''}`);
   else if (state.insulation === 'rock50' && state.innerChoice !== 'in_none') extrasList.push(`❗ Утепление: Каменная вата (плитами) 50 мм (пол, стены, потолок) ${insQ > 1 ? `(${insQ} шт.)` : ''}`);
@@ -2142,7 +2237,7 @@ function rebuildModalText() {
       text += `Комплектация бытовки:\n`;
       text += `1. Отделка снаружи: ${outerDescText}\n`;
       text += `2. Пароизоляция: Пароизоляция (пол, стены, потолок)\n`;
-      text += `3. Каркас: ${state.frameType === 'frame_100' ? '100х50 из бруса (усиленный)' : '50х50 из бруса, естественной влажности'}\n`;
+      text += `3. Каркас: ${hasReinforcedFrame ? '100х50 из бруса (усиленный)' : '50х50 из бруса, естественной влажности'}\n`;
       text += `4. Утепление: ${insulText} (пол, стены, потолок)\n`;
       text += `5. Внутренняя отделка: ${innerTpl.name}\n`;
       text += `6. Пол: Двойной (доска + ОСБ)\n`;
@@ -2202,7 +2297,7 @@ function rebuildModalText() {
       text += `Комплектация деревянного каркаса:\n`;
       text += `1. Отделка снаружи: ${outerDescText}\n`;
       text += `2. Пароизоляция: Пароизоляция (пол, стены, потолок)\n`;
-      text += `3. Каркас: ${state.frameType === 'frame_100' ? '100х50 из бруса (усиленный)' : '50х50 из бруса, естественной влажности'}\n`;
+      text += `3. Каркас: ${hasReinforcedFrame ? '100х50 из бруса (усиленный)' : '50х50 из бруса, естественной влажности'}\n`;
       text += `4. Утепление: ${insulText} (пол, стены, потолок)\n`;
       text += `5. Внутренняя отделка: ${innerTpl.name}\n`;
       text += `6. Пол: Двойной (доска + ОСБ)\n`;
