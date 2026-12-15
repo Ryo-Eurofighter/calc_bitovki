@@ -207,19 +207,16 @@
 
     .kp-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
     .kp-table th { background: var(--bg-table-th); padding: 8px 10px; font-weight: 700; text-align: left; border-bottom: 2px solid var(--border-color); font-size: 12.5px; color: var(--text-muted); }
-    .kp-table td { padding: 10px; border-bottom: 1px solid var(--border-subtle); font-size: 12.5px; vertical-align: top; line-height: 1.6; color: var(--text-main); }
+    .kp-table td { padding: 8px 10px; border-bottom: 1px solid var(--border-subtle); font-size: 12.5px; vertical-align: top; line-height: 1.55; color: var(--text-main); }
     
-    .tech-sheet-title { font-weight: 800; font-size: 14px; color: var(--text-heading); margin-bottom: 6px; padding-left: 8px; border-left: 3px solid #2563eb; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-    .tech-sheet-body { color: var(--text-main); margin-bottom: 10px; }
+    .tech-sheet-title { font-weight: 800; font-size: 14px; color: var(--text-heading); margin-bottom: 6px; padding-left: 8px; border-left: 3px solid #2563eb; }
+    .tech-sheet-body { color: var(--text-main); margin-bottom: 6px; }
     .tech-sheet-body div { margin-bottom: 2px; }
-    .kp-inline-price { font-weight: 700; color: var(--primary); margin-left: 6px; white-space: nowrap; }
     
-    /* Блок особенностей комплектации после пароизоляции */
-    .tech-features-box { background: var(--bg-features); border: 1px solid var(--border-features); border-radius: 4px; padding: 8px 12px; margin: 8px 0; color: var(--text-features); font-size: 12px; }
-    .tech-features-box h5 { font-size: 12px; font-weight: 800; text-transform: uppercase; margin-bottom: 4px; }
-    .feature-line { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 2px 0; border-bottom: 1px dashed rgba(22, 163, 74, 0.2); }
-    .feature-line:last-child { border-bottom: none; }
-    .feature-price-tag { font-weight: 800; white-space: nowrap; color: var(--text-heading); }
+    /* Строки особенностей в таблице с ценами в столбик */
+    .kp-feature-head td { background: var(--bg-features); color: var(--text-features); font-weight: 800; font-size: 11.5px; text-transform: uppercase; padding: 6px 10px; border-top: 1px solid var(--border-features); border-bottom: 1px solid var(--border-features); }
+    .kp-feature-row td { background: var(--bg-features); color: var(--text-features); padding: 6px 10px; font-size: 12px; border-bottom: 1px solid var(--border-features); }
+    .kp-feature-row td.kp-price-col { color: var(--text-heading); font-weight: 700; }
 
     .tech-payment-info { background: var(--bg-info-box); border-top: 1px dashed var(--border-color); padding-top: 10px; margin-top: 10px; color: var(--text-main); font-size: 12px; line-height: 1.5; }
 
@@ -491,7 +488,7 @@
       <thead>
         <tr>
           <th>Наименование позиции</th>
-          <th style="width:70px; text-align:center;">Кол-во</th>
+          <th style="width:65px; text-align:center;">Кол-во</th>
           <th class="hideable-price" style="width:125px; text-align:right;">Цена</th>
         </tr>
       </thead>
@@ -560,6 +557,50 @@
 
 <script>
 const STATE_STORAGE_KEY = 'ads_calc_state_v1';
+
+/* ПУНКТЫ, ИСКЛЮЧЕННЫЕ ИЗ РАСЧЁТА СБОРКИ НА УЧАСТКЕ (27%) */
+const ASSEMBLY_EXCLUDED_EXTRAS = new Set([
+  // Все окна и ставни, проем под окно
+  'win_none',
+  'win_wood_extra',
+  'win_wood_50',
+  'win_pvc_50',
+  'win_pvc_90',
+  'win_pvc_100',
+  'win_opening',
+  'win_shutters',
+  // Дверь металлическая и проем под дверь
+  'door_metal_ru',
+  'door_opening',
+  // Покраска антисептиком (дно, пол/каркас)
+  'paint_antiseptic_bot',
+  'paint_antiseptic_floor',
+  // Платная электрика
+  'electric_no_conn',
+  'electric_with_conn',
+  // Крыша цветная, крыша скат по длине
+  'roof_colored',
+  'roof_slope_length',
+  // Веранды
+  'veranda_pm',
+  'veranda_pm_podshiv',
+  'veranda_imit_pm',
+  'veranda_imit_podshiv',
+  // Соединение модулей
+  'join_modules_wood',
+  'join_modules_bk',
+  // Кровати, доп. ступени, доп. блоки, рубероид, туалеты
+  'bed_1tier',
+  'bed_2tier',
+  'extra_steps',
+  'extra_block_item',
+  'ruberoide_block',
+  'wc_standard',
+  'wc_shower',
+  'wc_prof',
+  'wc_house_painted',
+  'wc_shower_painted'
+]);
 
 /* ТЁМНАЯ ТЕМА */
 const MOON_SVG = '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
@@ -1211,11 +1252,17 @@ function getDefaultIns100Price(prod) {
   return Math.round(baseOutPrice * 0.2);
 }
 
-/* Форматирование разницы/цены для правой панели КП */
+/* Форматирование разницы/цены для правой колонки КП */
 function formatPriceDiff(val) {
   if (val > 0) return `+${val.toLocaleString('ru-RU')} руб.`;
   if (val < 0) return `${val.toLocaleString('ru-RU')} руб.`;
   return '0 руб.';
+}
+
+/* Расчёт стоимости сборки на участке с учётом исключённых позиций */
+function calcAssemblyPrice(assemblyEligibleBase, isBk, asmQty) {
+  const rate = isBk ? 0.5 : 0.27;
+  return Math.round(assemblyEligibleBase * rate) * asmQty;
 }
 
 function init() {
@@ -1585,7 +1632,7 @@ function renderDynamicOptions() {
       let inputHtml = '';
       
       if (isDynamicAssembly) {
-        let labelDynamic = isBk ? '50% от суммы' : '27% от суммы';
+        let labelDynamic = isBk ? '50% от базы' : '27% от базы';
         inputHtml = `<input type="text" class="price-custom-input hideable-price" value="${labelDynamic}" disabled style="width:105px;">`;
       } else {
         const priceVal = getP(srv.id, defaultP);
@@ -1760,6 +1807,7 @@ function updateKP() {
   document.getElementById('kp_out_date').textContent = getTodayString();
 
   let equipmentTotal = 0;
+  let assemblyEligibleTotal = 0;
   const getP = (key, defaultP) => (state.customPrices[key] !== undefined ? state.customPrices[key] : defaultP);
 
   const bQty = state.baseQty || 1;
@@ -1772,11 +1820,13 @@ function updateKP() {
   const baseUnitCost = getP(baseKey, prod.outerPrices[state.outerChoice]);
   const baseCost = baseUnitCost * bQty;
   equipmentTotal += baseCost;
+  assemblyEligibleTotal += baseCost;
 
   let bkColorCost = 0;
   if (isBk && state.outerChoice === 'prof' && state.profColor !== 'Оцинкованный') {
     bkColorCost = getP('bk_prof_color', 7000) * bQty;
     equipmentTotal += bkColorCost;
+    assemblyEligibleTotal += bkColorCost;
   }
 
   // 4. Отделка внутри
@@ -1788,6 +1838,7 @@ function updateKP() {
     innerCost = getP(innerTpl.id, -4000) * inQty;
   }
   equipmentTotal += innerCost;
+  assemblyEligibleTotal += innerCost;
 
   // 5. Каркас (при утеплении 100 мм каркас 100х50 уже входит в стоимость утепления)
   const isIns100 = state.insulation === 'ins100';
@@ -1798,6 +1849,7 @@ function updateKP() {
     if (!isIns100) {
       frameCost = getP('frame_100', prod.frameUpgradePrice) * frQty;
       equipmentTotal += frameCost;
+      assemblyEligibleTotal += frameCost;
     }
     frameDesc = 'Каркас 100х50 из бруса (усиленный)';
   } else if (isBk) {
@@ -1810,10 +1862,12 @@ function updateKP() {
   if (state.insulation === 'ins100') {
     insulCost = getP('ins100', getDefaultIns100Price(prod)) * insQ;
     equipmentTotal += insulCost;
+    assemblyEligibleTotal += insulCost;
     insulDesc = '100 мм минеральной ватой';
   } else if (state.insulation === 'rock50') {
     insulCost = getP('rock50', prod.insulationPrices.rock50) * insQ;
     equipmentTotal += insulCost;
+    assemblyEligibleTotal += insulCost;
     insulDesc = 'Каменная вата (плитами) 50 мм';
   }
   if (state.innerChoice === 'in_none') {
@@ -1850,39 +1904,34 @@ function updateKP() {
   let doorTextHtml = doorParts.join(' / ');
   if (doorTextHtml === '') doorTextHtml = 'Без двери';
 
-  // Хелпер строки особенностей с ценой справа на экране
-  const pushFeatureWithPrice = (labelHtml, priceAmount, customPriceLabel) => {
+  // Сбор строк для столбика цен в правой таблице КП
+  const tableFeatureRows = [];
+  const addFeatureRow = (label, qtyVal, priceAmount, customPriceLabel) => {
     const pText = customPriceLabel !== undefined ? customPriceLabel : formatPriceDiff(priceAmount);
-    chosenFeaturesList.push(`
-      <div class="feature-line">
-        <span><span style="color:red; font-weight:bold;">❗</span> ${labelHtml}</span>
-        <span class="feature-price-tag hideable-price">${pText}</span>
-      </div>
-    `);
+    tableFeatureRows.push({ label, qty: qtyVal, priceText: pText });
   };
 
-  // Сбор списка особенностей
-  const chosenFeaturesList = [];
   if (document.getElementById('is_raspashonka') && document.getElementById('is_raspashonka').checked) {
-    pushFeatureWithPrice(`Планировка: РАСПАШОНКА`, 0, 'включено');
+    addFeatureRow(`Планировка: РАСПАШОНКА`, bQty, 0, 'включено');
   }
   if (isBk && state.outerChoice === 'prof' && state.profColor !== 'Оцинкованный') {
-    pushFeatureWithPrice(`Цветной профлист (${state.profColor}) ${bQty > 1 ? `(${bQty} шт.)` : ''}`, bkColorCost);
+    addFeatureRow(`Цветной профлист (${state.profColor})`, bQty, bkColorCost);
   }
   if (hasReinforcedFrame) {
-    pushFeatureWithPrice(
-      `Каркас: 100х50 из бруса (усиленный) ${frQty > 1 ? `(${frQty} шт.)` : ''}`,
+    addFeatureRow(
+      `Каркас: 100х50 из бруса (усиленный)`,
+      frQty,
       frameCost,
       isIns100 ? 'вкл. в утепление' : formatPriceDiff(frameCost)
     );
   }
   if (state.innerChoice !== 'in_org') {
-    pushFeatureWithPrice(`Внутренняя отделка: ${innerTpl.name} ${inQty > 1 ? `(${inQty} шт.)` : ''}`, innerCost);
+    addFeatureRow(`Внутренняя отделка: ${innerTpl.name}`, inQty, innerCost);
   }
   if (state.insulation === 'ins100' && state.innerChoice !== 'in_none') {
-    pushFeatureWithPrice(`Утепление: 100 мм минеральной ватой (пол, стены, потолок) ${insQ > 1 ? `(${insQ} шт.)` : ''}`, insulCost);
+    addFeatureRow(`Утепление: 100 мм минеральной ватой (пол, стены, потолок)`, insQ, insulCost);
   } else if (state.insulation === 'rock50' && state.innerChoice !== 'in_none') {
-    pushFeatureWithPrice(`Утепление: Каменная вата (плитами) 50 мм (пол, стены, потолок) ${insQ > 1 ? `(${insQ} шт.)` : ''}`, insulCost);
+    addFeatureRow(`Утепление: Каменная вата (плитами) 50 мм (пол, стены, потолок)`, insQ, insulCost);
   }
 
   // Расчет окон
@@ -1891,8 +1940,11 @@ function updateKP() {
   if (hasExtraWoodWin) {
     const extraWoodWinCost = getP('win_wood_extra', 4000) * extraWoodWinQty;
     equipmentTotal += extraWoodWinCost;
+    if (!ASSEMBLY_EXCLUDED_EXTRAS.has('win_wood_extra')) {
+      assemblyEligibleTotal += extraWoodWinCost;
+    }
     const totalWoodWins = bQty + extraWoodWinQty;
-    pushFeatureWithPrice(`Окно 75х75 см деревянное с двойным остеклением (${totalWoodWins} шт.)`, extraWoodWinCost);
+    addFeatureRow(`Окно 75х75 см деревянное с двойным остеклением`, totalWoodWins, extraWoodWinCost);
   }
 
   // Остальные допы
@@ -1905,26 +1957,19 @@ function updateKP() {
       const eName = srv.isCustom ? (state.customNames[srv.id] || 'Своя позиция') : srv.name;
       const itemCost = getP(srv.id, getExtraPrice(srv.id, srv.price)) * q;
       equipmentTotal += itemCost;
-      pushFeatureWithPrice(`${eName} (${q} шт.)`, itemCost);
+      if (!ASSEMBLY_EXCLUDED_EXTRAS.has(srv.id)) {
+        assemblyEligibleTotal += itemCost;
+      }
+      addFeatureRow(eName, q, itemCost);
     }
   });
 
-  // Расчет сборки на участке (27% от всей суммы бытовки кроме доставки для деревянных, 50% для БК)
+  // Расчет сборки на участке (27% от суммы бытовки без исключённых позиций и доставки)
   if (state.extrasChecked['assembly_site']) {
     const asmQty = state.extrasQty['assembly_site'] || 1;
-    let assemblyPrice = isBk ? Math.round(equipmentTotal * 0.5) * asmQty : Math.round(equipmentTotal * 0.27) * asmQty;
+    const assemblyPrice = calcAssemblyPrice(assemblyEligibleTotal, isBk, asmQty);
     equipmentTotal += assemblyPrice;
-    pushFeatureWithPrice(`Сборка на участке (${asmQty} шт.)`, assemblyPrice);
-  }
-
-  let chosenFeaturesHtml = '';
-  if (chosenFeaturesList.length > 0) {
-    chosenFeaturesHtml = `
-      <div class="tech-features-box">
-        <h5>Особенности комплектации:</h5>
-        ${chosenFeaturesList.join('')}
-      </div>
-    `;
+    addFeatureRow(`Сборка на участке`, asmQty, assemblyPrice);
   }
 
   // Текст окон
@@ -1942,41 +1987,26 @@ function updateKP() {
 
   const totalBlocksGift = prod.blocksGift * bQty;
 
-  // Цены базовых строк в спецификации справа
-  const framePriceBadge = hasReinforcedFrame
-    ? (isIns100 ? '<span class="kp-inline-price hideable-price">[вкл. в утепление]</span>' : `<span class="kp-inline-price hideable-price">[${formatPriceDiff(frameCost)}]</span>`)
-    : '<span class="kp-inline-price hideable-price">[в базе]</span>';
-  const innerPriceBadge = innerCost !== 0
-    ? `<span class="kp-inline-price hideable-price">[${formatPriceDiff(innerCost)}]</span>`
-    : '<span class="kp-inline-price hideable-price">[в базе]</span>';
-  const insulPriceBadge = insulCost !== 0
-    ? `<span class="kp-inline-price hideable-price">[${formatPriceDiff(insulCost)}]</span>`
-    : '<span class="kp-inline-price hideable-price">[в базе]</span>';
-
-  // Спецификация КП
+  // 1. Основная позиция (базовая стоимость в правом столбце)
   let mainItemHtml = `
-    <div class="tech-sheet-title">
-      <span>Новая(ый) ${prod.name} ${document.getElementById('is_raspashonka').checked ? '(РАСПАШОНКА)' : ''}</span>
-      <span class="kp-inline-price hideable-price" style="font-size:12.5px;">база: ${baseCost.toLocaleString('ru-RU')} руб.</span>
-    </div>
+    <div class="tech-sheet-title">Новая(ый) ${prod.name} ${document.getElementById('is_raspashonka').checked ? '(РАСПАШОНКА)' : ''}</div>
     <div class="tech-sheet-body">
       <div><strong>Внутренний размер:</strong> ${effectiveInnerDim}</div>
-      <div><strong>Каркас:</strong> ${frameDesc} ${framePriceBadge}</div>
-      <div><strong>Внешняя отделка:</strong> ${outerDesc} <span class="kp-inline-price hideable-price">[${baseCost.toLocaleString('ru-RU')} руб.]</span></div>
-      <div><strong>Внутренняя отделка:</strong> ${innerTpl.name} ${innerPriceBadge}</div>
+      <div><strong>Каркас:</strong> ${frameDesc}</div>
+      <div><strong>Внешняя отделка:</strong> ${outerDesc}</div>
+      <div><strong>Внутренняя отделка:</strong> ${innerTpl.name}</div>
       <div><strong>Кровля:</strong> ${!isBk ? 'Двускатная, оцинкованный профлист 0,3 мм' : 'Листовая сталь толщиной 0,6 мм (всегда прямая)'}</div>
-      <div><strong>Утепление:</strong> ${insulDesc} ${insulPriceBadge}</div>
+      <div><strong>Утепление:</strong> ${insulDesc}</div>
       <div><strong>Окно:</strong> ${windowText}</div>
       <div><strong>Пол:</strong> Двойной (доска + ОСБ)</div>
       <div><strong>Дверь входная:</strong> ${doorTextHtml}</div>
       <div><strong>Пароизоляция:</strong> Пароизоляция (пол, стены, потолок)</div>
     </div>
-    ${chosenFeaturesHtml}
-    <div style="margin-top: 8px;">
+    <div style="margin-top: 6px;">
       <strong>В комплекте:</strong><br>
-      • Фундаментные блоки 20х20х40 см (${totalBlocksGift} шт.) — <span class="hideable-price"><strong>в подарок</strong></span><br>
-      • Ступени для входа — <span class="hideable-price"><strong>в подарок</strong></span>
-      ${(state.deliveryRegion === 'ovrazhki' || state.deliveryRegion === 'kraskovo') ? '<br>• Электрика в подарок (без подключения): выключатель, розетка, патрон, провод для их соединения — <span class="hideable-price"><strong>0 руб.</strong></span>' : ''}
+      • Фундаментные блоки 20х20х40 см (${totalBlocksGift} шт.)<br>
+      • Ступени для входа
+      ${(state.deliveryRegion === 'ovrazhki' || state.deliveryRegion === 'kraskovo') ? '<br>• Электрика в подарок (без подключения): выключатель, розетка, патрон, провод для их соединения' : ''}
     </div>
   `;
 
@@ -1984,11 +2014,33 @@ function updateKP() {
   trBase.innerHTML = `
     <td>${mainItemHtml}</td>
     <td style="text-align:center; font-weight:700;">${bQty}</td>
-    <td class="hideable-price" style="text-align:right; font-weight:700; white-space:nowrap;">${equipmentTotal.toLocaleString('ru-RU')} руб.</td>
+    <td class="hideable-price" style="text-align:right; font-weight:700; white-space:nowrap;">${baseCost.toLocaleString('ru-RU')} руб.</td>
   `;
   tbody.appendChild(trBase);
 
-  // Доставка
+  // 2. Особенности комплектации и допы — каждая позиция строкой со своей ценой в правом столбце
+  if (tableFeatureRows.length > 0) {
+    const trFeatHead = document.createElement('tr');
+    trFeatHead.className = 'kp-feature-head';
+    trFeatHead.innerHTML = `
+      <td colspan="2">Особенности комплектации и допы:</td>
+      <td class="hideable-price"></td>
+    `;
+    tbody.appendChild(trFeatHead);
+
+    tableFeatureRows.forEach(item => {
+      const trFeat = document.createElement('tr');
+      trFeat.className = 'kp-feature-row';
+      trFeat.innerHTML = `
+        <td><span style="color:red; font-weight:bold;">❗</span> ${item.label}</td>
+        <td style="text-align:center; font-weight:700;">${item.qty}</td>
+        <td class="hideable-price kp-price-col" style="text-align:right; white-space:nowrap;">${item.priceText}</td>
+      `;
+      tbody.appendChild(trFeat);
+    });
+  }
+
+  // 3. Доставка
   let total = equipmentTotal;
   if (document.getElementById('delivery_included').checked) {
     total += state.deliveryPrice;
@@ -2147,24 +2199,37 @@ function rebuildModalText() {
   const hasReinforcedFrame = !isBk && (isIns100 || state.frameType === 'frame_100');
 
   let equipmentTotal = getP('out_' + state.outerChoice, prod.outerPrices[state.outerChoice]) * bQty;
+  let assemblyEligibleTotal = equipmentTotal;
+
   if (isBk && state.outerChoice === 'prof' && state.profColor !== 'Оцинкованный') {
-    equipmentTotal += getP('bk_prof_color', 7000) * bQty;
+    const bkCol = getP('bk_prof_color', 7000) * bQty;
+    equipmentTotal += bkCol;
+    assemblyEligibleTotal += bkCol;
   }
   if (hasReinforcedFrame && !isIns100) {
-    equipmentTotal += getP('frame_100', prod.frameUpgradePrice) * frQty;
+    const frCost = getP('frame_100', prod.frameUpgradePrice) * frQty;
+    equipmentTotal += frCost;
+    assemblyEligibleTotal += frCost;
   }
   
   const innerTpl = INNER_OPTIONS_TEMPLATES.find(t => t.id === state.innerChoice);
+  let innerCost = 0;
   if (innerTpl.priceProp !== 0) {
-    equipmentTotal += getP(innerTpl.id, prod.innerPricesMap[innerTpl.priceProp] || 0) * inQty;
+    innerCost = getP(innerTpl.id, prod.innerPricesMap[innerTpl.priceProp] || 0) * inQty;
   } else if (innerTpl.id === 'in_none') {
-    equipmentTotal += getP(innerTpl.id, -4000) * inQty;
+    innerCost = getP(innerTpl.id, -4000) * inQty;
   }
+  equipmentTotal += innerCost;
+  assemblyEligibleTotal += innerCost;
 
   if (state.insulation === 'ins100') {
-    equipmentTotal += getP('ins100', getDefaultIns100Price(prod)) * insQ;
+    const ins100Cost = getP('ins100', getDefaultIns100Price(prod)) * insQ;
+    equipmentTotal += ins100Cost;
+    assemblyEligibleTotal += ins100Cost;
   } else if (state.insulation === 'rock50') {
-    equipmentTotal += getP('rock50', prod.insulationPrices.rock50) * insQ;
+    const rockCost = getP('rock50', prod.insulationPrices.rock50) * insQ;
+    equipmentTotal += rockCost;
+    assemblyEligibleTotal += rockCost;
   }
 
   ALL_EXTRAS.forEach(srv => {
@@ -2173,19 +2238,27 @@ function rebuildModalText() {
     if (srv.id === 'win_wood_extra') return;
     if (state.extrasChecked[srv.id]) {
       const q = state.extrasQty[srv.id] || 1;
-      equipmentTotal += getP(srv.id, getExtraPrice(srv.id, srv.price)) * q;
+      const itemCost = getP(srv.id, getExtraPrice(srv.id, srv.price)) * q;
+      equipmentTotal += itemCost;
+      if (!ASSEMBLY_EXCLUDED_EXTRAS.has(srv.id)) {
+        assemblyEligibleTotal += itemCost;
+      }
     }
   });
 
   const hasExtraWoodWin = !!state.extrasChecked['win_wood_extra'];
   const extraWoodWinQty = hasExtraWoodWin ? (state.extrasQty['win_wood_extra'] || 1) : 0;
   if (hasExtraWoodWin) {
-    equipmentTotal += getP('win_wood_extra', 4000) * extraWoodWinQty;
+    const extraWinCost = getP('win_wood_extra', 4000) * extraWoodWinQty;
+    equipmentTotal += extraWinCost;
+    if (!ASSEMBLY_EXCLUDED_EXTRAS.has('win_wood_extra')) {
+      assemblyEligibleTotal += extraWinCost;
+    }
   }
 
   if (state.extrasChecked['assembly_site']) {
     const asmQty = state.extrasQty['assembly_site'] || 1;
-    let assemblyPrice = isBk ? Math.round(equipmentTotal * 0.5) * asmQty : Math.round(equipmentTotal * 0.27) * asmQty;
+    const assemblyPrice = calcAssemblyPrice(assemblyEligibleTotal, isBk, asmQty);
     equipmentTotal += assemblyPrice;
   }
 
